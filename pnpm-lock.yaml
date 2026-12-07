@@ -31,8 +31,8 @@ catalogs:
       specifier: 1.13.0
       version: 1.13.0
     '@platforma-open/milaboratories.runenv-r-lineage-trees':
-      specifier: 0.1.2
-      version: 0.1.2
+      specifier: 0.1.3
+      version: 0.1.3
     '@platforma-open/milaboratories.samples-and-data':
       specifier: 1.24.0
       version: 1.24.0
@@ -217,7 +217,7 @@ importers:
         version: 1.13.0
       '@platforma-open/milaboratories.runenv-r-lineage-trees':
         specifier: 'catalog:'
-        version: 0.1.2
+        version: 0.1.3
       '@platforma-sdk/block-tools':
         specifier: 'catalog:'
         version: 2.16.17(@types/node@26.6.2)
@@ -1824,8 +1824,8 @@ packages:
   '@platforma-open/milaboratories.runenv-python-3@1.13.0':
     resolution: {integrity: sha512-OseiwyCvZ+WE1H3c2GmkDNOh4Q2+4zeT8B1EFgq4eofoolwj1XtdFqOstV9k8oZ3doDWJ9BUGR9PKBFpWqqxlg==}
 
-  '@platforma-open/milaboratories.runenv-r-lineage-trees@0.1.2':
-    resolution: {integrity: sha512-BdjwtlXphOHTu0dY4MUIG+wgybJoDaFwMoy7O+U+zBjum0pIZxVwGi7hztpu0q73fxfhxoIojYje4CElC5v79g==}
+  '@platforma-open/milaboratories.runenv-r-lineage-trees@0.1.3':
+    resolution: {integrity: sha512-sylxp6ZodOuJNYfX4GrGDiSgp1wqEMLXBz92nysj7p1wJ7tXSjtBl7njqlDmC9uZKeMBjycKQP+t+lryILhaqg==}
 
   '@platforma-open/milaboratories.samples-and-data@1.24.0':
     resolution: {integrity: sha512-j2FlpUAkI1YNx+qF+RibSI9HEoYyiK0MvYX9CtNdtCpqTAJfVxvjN7USPCEP36yZbkpNGXzqEm0hLsRFyhJohg==}
@@ -8856,7 +8856,7 @@ snapshots:
       '@platforma-open/milaboratories.runenv-python-3.12.10-scientific-slim': 1.1.0
       '@platforma-open/milaboratories.runenv-python-3.12.10-torch-cuda': 0.2.0
 
-  '@platforma-open/milaboratories.runenv-r-lineage-trees@0.1.2': {}
+  '@platforma-open/milaboratories.runenv-r-lineage-trees@0.1.3': {}
 
   '@platforma-open/milaboratories.samples-and-data@1.24.0': {}
 
