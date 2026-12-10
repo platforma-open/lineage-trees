@@ -26,9 +26,12 @@ ENV R_LIBS_USER=/app/renv/library
 ENV RENV_PATHS_LIBRARY=${R_LIBS_USER}
 RUN mkdir -p "${R_LIBS_USER}"
 
-# restore() reads repositories out of the lockfile, so do not override them here.
+# The lockfile's repositories, with CRAN swapped for the main CRAN mirror: the CI
+# runners cannot reach the Posit snapshot it records. Versions are pinned by the
+# lockfile either way; older ones come from CRAN's archive. RENV_CONFIG_REPOS_OVERRIDE
+# would replace the Bioconductor repositories too, so set them here instead.
 COPY renv.lock /app/renv.lock
-RUN R --no-echo -e "tryCatch(renv::restore(), error = function(e) message('parallel pass finished with errors: ', conditionMessage(e))); options(Ncpus = 1); renv::restore(clean = TRUE)" \
+RUN R --no-echo -e "repos <- unlist(renv::lockfile_read('/app/renv.lock')[['R']][['Repositories']]); repos[['CRAN']] <- 'https://cloud.r-project.org'; tryCatch(renv::restore(repos = repos), error = function(e) message('parallel pass finished with errors: ', conditionMessage(e))); options(Ncpus = 1); renv::restore(repos = repos, clean = TRUE)" \
     && find /root/.cache/R -name keys.html -delete \
     && find /usr/local/lib/R -name keys.html -delete \
     && find "${R_LIBS_USER}" -name keys.html -delete \
