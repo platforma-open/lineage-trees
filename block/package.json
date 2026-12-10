@@ -49,6 +49,7 @@
       "logo": "file:logos/block-logo.png",
       "url": "https://github.com/platforma-open/lineage-trees",
       "support": "mailto:support@milaboratories.com",
+      "changelog": "file:CHANGELOG.md",
       "tags": [
         "airr",
         "downstream",
