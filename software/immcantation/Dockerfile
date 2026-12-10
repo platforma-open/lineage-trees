@@ -37,8 +37,10 @@ RUN R --no-echo -e "repos <- unlist(renv::lockfile_read('/app/renv.lock')[['R']]
     && find "${R_LIBS_USER}" -name keys.html -delete \
     && rm -rf /root/.cache/R /usr/share/doc /usr/share/man
 
+# GitHub downloads retry: inside the CI build a connection can be reset mid-request.
+ARG CURL_RETRY="--retry 5 --retry-all-errors --retry-delay 15 --connect-timeout 30"
 ENV RAXML_NG_EXEC=/usr/local/bin/raxml-ng
-RUN curl -sSL -o /tmp/raxml.zip \
+RUN curl -fsSL $CURL_RETRY -o /tmp/raxml.zip \
       https://github.com/amkozlov/raxml-ng/releases/download/2.0.3/raxml-ng_v2.0.3_linux_x86_64.zip \
     && unzip -q /tmp/raxml.zip -d /tmp/raxml \
     && mv /tmp/raxml/raxml-ng "${RAXML_NG_EXEC}" && chmod +x "${RAXML_NG_EXEC}" \
@@ -49,7 +51,7 @@ RUN curl -sSL -o /tmp/raxml.zip \
 # from the suite's Dockerfile; its BLAS variant needs ATLAS's clapack.h, absent on
 # Debian, so this uses the OpenMP-only build. Placed after the R layer to keep that cache.
 RUN apt-get update && apt-get install -y --no-install-recommends automake autoconf \
-    && curl -sSL -o /tmp/igphyml.tar.gz \
+    && curl -fsSL $CURL_RETRY -o /tmp/igphyml.tar.gz \
        https://github.com/immcantation/igphyml/archive/refs/tags/2.0.0.tar.gz \
     && mkdir -p /usr/local/share/igphyml \
     && tar -zxf /tmp/igphyml.tar.gz -C /usr/local/share/igphyml --strip-components 1 \
