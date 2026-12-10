@@ -30,6 +30,11 @@ self.defineOutputs("nodesResult", "treesResult", "hitCounts")
 mitoolSw := assets.importSoftware("@platforma-open/milaboratories.software-mitool:main")
 hilarySw := assets.importSoftware("@platforma-open/milaboratories.lineage-trees.hilary:main")
 
+f := exec.formula
+
+// mitool search streams its input; only the list's sequences stay in memory.
+SEARCH_CPUS := 4
+
 self.body(func(inputs) {
 	querySpec := inputs.querySpec
 	queryData := inputs.queryData
@@ -87,9 +92,12 @@ self.body(func(inputs) {
 
 	searchCmd := exec.builder().
 		printErrStreamToStdout().
+		cpu(SEARCH_CPUS).
+		mem("4GiB").
 		secret("MI_LICENSE", "MI_LICENSE").
 		software(mitoolSw).
 		arg("search").
+		arg("--threads").arg(string(SEARCH_CPUS)).
 		arg("--alphabet").arg(db.parameters.type).
 		arg("--database").arg("database.tsv").
 		writeFile("database.tsv", dbData).
@@ -104,9 +112,17 @@ self.body(func(inputs) {
 	resultCsv := searchCmd.getFile("output.tsv")
 
 	// Hit counts, so the list page can report no hits. The first exported column is the lineage key.
+	// count-hits reads the whole hits table into pandas.
 	counted := exec.builder().
 		software(hilarySw).
-		addFile("hits.tsv", resultCsv).
+		resources({
+			onCPU: {
+				cpu: 1,
+				ram: f.size("hits").times(8).plus(f.gib(1)).
+					between(f.gib(1), f.gib(64)).staticFallback(f.gib(4))
+			}
+		}).
+		addFile("hits.tsv", resultCsv, { tag: "hits" }).
 		arg("count-hits").
 		arg("--hits").arg("hits.tsv").
 		arg("--out").arg("counts.json").

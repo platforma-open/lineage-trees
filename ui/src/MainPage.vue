@@ -7,7 +7,7 @@ import {
   PlSlideModal,
 } from "@platforma-sdk/ui-vue";
 import { defaultSubtitle } from "@platforma-open/milaboratories.lineage-trees.model";
-import { computed, reactive, watch } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import DonorReportPanel from "./DonorReportPanel.vue";
 import DonorTable from "./DonorTable.vue";
 import SettingsPanel from "./SettingsPanel.vue";
@@ -36,6 +36,9 @@ const geneMismatchText = computed(() =>
     .map((g) => `${g.gene} (${g.source}, ${(100 * g.share).toFixed(0)}%)`)
     .join(", "),
 );
+// Closing hides the alert until a run reports a different set of genes.
+const geneMismatchOpen = ref(true);
+watch(geneMismatchText, () => (geneMismatchOpen.value = true));
 // Every clonotype is its own lineage: no V, J and CDR3-length group held two.
 const singletonText = computed(() => {
   const donors = app.model.outputs.singletonDonors ?? [];
@@ -68,7 +71,7 @@ watch(
 
 <template>
   <PlBlockPage v-model:subtitle="subtitle" :subtitle-placeholder="defaultSubtitle(app.model.data)">
-    <template #title>Lineage Trees</template>
+    <template #title>BCR Lineage Trees</template>
 
     <template #append>
       <PlBtnGhost @click.stop="() => (view.settingsOpen = true)">
@@ -99,7 +102,7 @@ watch(
     </PlAlert>
 
     <!-- Common genes one source never uses: the references likely name them differently. -->
-    <PlAlert v-if="geneMismatch.length > 0" type="warn">
+    <PlAlert v-if="geneMismatch.length > 0" v-model="geneMismatchOpen" type="warn" closeable>
       Some V/J genes are common in the {{ geneMismatch[0].source }} datasets but never appear in the
       {{ geneMismatch[0].source === "MiXCR" ? "imported" : "MiXCR" }} ones, which usually means the
       two were annotated against different references. Clonotypes only join a lineage when their V

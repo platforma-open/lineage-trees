@@ -26,16 +26,21 @@ ENV R_LIBS_USER=/app/renv/library
 ENV RENV_PATHS_LIBRARY=${R_LIBS_USER}
 RUN mkdir -p "${R_LIBS_USER}"
 
-# restore() reads repositories out of the lockfile, so do not override them here.
+# The lockfile's repositories, with CRAN swapped for the main CRAN mirror: the CI
+# runners cannot reach the Posit snapshot it records. Versions are pinned by the
+# lockfile either way; older ones come from CRAN's archive. RENV_CONFIG_REPOS_OVERRIDE
+# would replace the Bioconductor repositories too, so set them here instead.
 COPY renv.lock /app/renv.lock
-RUN R --no-echo -e "tryCatch(renv::restore(), error = function(e) message('parallel pass finished with errors: ', conditionMessage(e))); options(Ncpus = 1); renv::restore(clean = TRUE)" \
+RUN R --no-echo -e "repos <- unlist(renv::lockfile_read('/app/renv.lock')[['R']][['Repositories']]); repos[['CRAN']] <- 'https://cloud.r-project.org'; tryCatch(renv::restore(repos = repos), error = function(e) message('parallel pass finished with errors: ', conditionMessage(e))); options(Ncpus = 1); renv::restore(repos = repos, clean = TRUE)" \
     && find /root/.cache/R -name keys.html -delete \
     && find /usr/local/lib/R -name keys.html -delete \
     && find "${R_LIBS_USER}" -name keys.html -delete \
     && rm -rf /root/.cache/R /usr/share/doc /usr/share/man
 
+# GitHub downloads retry: inside the CI build a connection can be reset mid-request.
+ARG CURL_RETRY="--retry 5 --retry-all-errors --retry-delay 15 --connect-timeout 30"
 ENV RAXML_NG_EXEC=/usr/local/bin/raxml-ng
-RUN curl -sSL -o /tmp/raxml.zip \
+RUN curl -fsSL $CURL_RETRY -o /tmp/raxml.zip \
       https://github.com/amkozlov/raxml-ng/releases/download/2.0.3/raxml-ng_v2.0.3_linux_x86_64.zip \
     && unzip -q /tmp/raxml.zip -d /tmp/raxml \
     && mv /tmp/raxml/raxml-ng "${RAXML_NG_EXEC}" && chmod +x "${RAXML_NG_EXEC}" \
@@ -46,7 +51,7 @@ RUN curl -sSL -o /tmp/raxml.zip \
 # from the suite's Dockerfile; its BLAS variant needs ATLAS's clapack.h, absent on
 # Debian, so this uses the OpenMP-only build. Placed after the R layer to keep that cache.
 RUN apt-get update && apt-get install -y --no-install-recommends automake autoconf \
-    && curl -sSL -o /tmp/igphyml.tar.gz \
+    && curl -fsSL $CURL_RETRY -o /tmp/igphyml.tar.gz \
        https://github.com/immcantation/igphyml/archive/refs/tags/2.0.0.tar.gz \
     && mkdir -p /usr/local/share/igphyml \
     && tar -zxf /tmp/igphyml.tar.gz -C /usr/local/share/igphyml --strip-components 1 \
